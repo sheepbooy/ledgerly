@@ -40,6 +40,40 @@
 
 ---
 
+## 单元生成 - 用户回答
+**时间戳**: 2026-05-09T00:00:17Z
+**用户输入**: "好了"
+**用户回答摘要**:
+1. 单元划分: A - 按功能模块（5个单元）
+2. 开发顺序: A - 基础先行
+3. 代码组织: C - 混合方式（顶层按功能，内部按层级）
+
+---
+
+## 单元生成 - 生成完成
+**时间戳**: 2026-05-09T00:00:18Z
+**AI响应**: 生成单元文档
+**创建文件**:
+- aidlc-docs/inception/application-design/unit-of-work.md（5个单元定义）
+- aidlc-docs/inception/application-design/unit-of-work-dependency.md（依赖矩阵）
+- aidlc-docs/inception/application-design/unit-of-work-story-map.md（故事映射）
+**单元统计**:
+- Unit 1: 核心数据层（6个故事）
+- Unit 2: 智能记账（6个故事）
+- Unit 3: 审核机制（6个故事）
+- Unit 4: 报表统计（4个故事）
+- Unit 5: 账户预算（6个故事）
+**状态**: 等待用户审批
+
+---
+
+## 单元生成 - 用户审批
+**时间戳**: 2026-05-09T00:00:19Z
+**用户输入**: "没问题"
+**AI响应**: 单元生成已批准，提交git并进入构建阶段
+
+---
+
 ## 应用设计 - 用户回答
 **时间戳**: 2026-05-09T00:00:13Z
 **用户输入**: "填好了"
@@ -62,6 +96,18 @@
 - aidlc-docs/inception/application-design/component-dependency.md（依赖矩阵和数据流）
 - aidlc-docs/inception/application-design/application-design.md（设计汇总）
 **状态**: 等待用户审批
+
+---
+
+## 单元生成 - 计划创建
+**时间戳**: 2026-05-09T00:00:16Z
+**AI响应**: 创建单元生成计划，包含3个问题
+**创建文件**: aidlc-docs/inception/plans/unit-of-work-plan.md
+**问题**:
+1. 单元划分粒度
+2. 开发顺序
+3. 代码组织
+**状态**: 等待用户回答
 
 ---
 
