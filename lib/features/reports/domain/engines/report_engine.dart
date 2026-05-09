@@ -250,7 +250,7 @@ class ReportEngine {
     // 洞察3：支出趋势
     final weeklyData = _groupByWeek(currentMonth);
     if (weeklyData.length >= 3) {
-      final recentWeeks = weeklyData.values.toList().reversed.take(3).toList();
+      final recentWeeks = weeklyData.reversed.take(3).toList();
       if (recentWeeks.length == 3) {
         final isIncreasing = recentWeeks[0] > recentWeeks[1] &&
             recentWeeks[1] > recentWeeks[2];
@@ -283,9 +283,9 @@ class ReportEngine {
       weekTotals[weekNumber] = (weekTotals[weekNumber] ?? 0) + tx.amount;
     }
 
-    return weekTotals.entries.toList()
-      ..sort((a, b) => a.key.compareTo(b.key))
-      ..map((e) => e.value).toList();
+    final sorted = weekTotals.entries.toList()
+      ..sort((a, b) => a.key.compareTo(b.key));
+    return sorted.map((e) => e.value).toList();
   }
 
   int _weekOfYear(DateTime date) {

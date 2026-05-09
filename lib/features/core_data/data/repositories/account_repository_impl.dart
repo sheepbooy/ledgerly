@@ -1,6 +1,7 @@
+import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../domain/models/account.dart';
+import '../../domain/models/account.dart' as domain;
 import '../../domain/repositories/account_repository.dart';
 import '../local/app_database.dart';
 
@@ -10,27 +11,27 @@ class AccountRepositoryImpl implements AccountRepository {
 
   AccountRepositoryImpl(this._db);
 
-  Account _fromDbData(dynamic data) {
-    return Account(
-      id: data.id as String,
-      name: data.name as String,
-      type: AccountType.values.byName(data.type as String),
-      balance: data.balance as double,
-      currency: data.currency as String,
-      icon: data.icon as String,
-      color: data.color as String,
-      isDefault: data.isDefault as bool,
-      isArchived: data.isArchived as bool,
-      creditLimit: data.creditLimit as double?,
-      billingDay: data.billingDay as int?,
-      userId: data.userId as String,
-      createdAt: data.createdAt as DateTime,
-      updatedAt: data.updatedAt as DateTime,
+  domain.Account _fromDbData(Account data) {
+    return domain.Account(
+      id: data.id,
+      name: data.name,
+      type: domain.AccountType.values.byName(data.type),
+      balance: data.balance,
+      currency: data.currency,
+      icon: data.icon,
+      color: data.color,
+      isDefault: data.isDefault,
+      isArchived: data.isArchived,
+      creditLimit: data.creditLimit,
+      billingDay: data.billingDay,
+      userId: data.userId,
+      createdAt: data.createdAt,
+      updatedAt: data.updatedAt,
     );
   }
 
   @override
-  Future<Account> create(Account account) async {
+  Future<domain.Account> create(domain.Account account) async {
     final id = account.id.isEmpty ? _uuid.v4() : account.id;
     final a = account.copyWith(
       id: id,
@@ -57,7 +58,7 @@ class AccountRepositoryImpl implements AccountRepository {
   }
 
   @override
-  Future<Account> update(Account account) async {
+  Future<domain.Account> update(domain.Account account) async {
     final a = account.copyWith(updatedAt: DateTime.now());
     await _db.updateAccount(AccountsCompanion.insert(
       id: a.id,
@@ -84,13 +85,13 @@ class AccountRepositoryImpl implements AccountRepository {
   }
 
   @override
-  Future<Account?> getById(String id) async {
+  Future<domain.Account?> getById(String id) async {
     final data = await _db.getAccountById(id);
     return data != null ? _fromDbData(data) : null;
   }
 
   @override
-  Future<List<Account>> getAll({bool includeArchived = false}) async {
+  Future<List<domain.Account>> getAll({bool includeArchived = false}) async {
     final results = await _db.getAllAccounts(includeArchived: includeArchived);
     return results.map(_fromDbData).toList();
   }

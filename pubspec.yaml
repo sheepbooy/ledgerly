@@ -43,7 +43,7 @@ dependencies:
   flutter_slidable: ^3.0.1
 
   # 通知监听
-  notification_listener: ^0.0.2
+  notification_listener: ^1.0.2+1
 
   # 语音识别
   speech_to_text: ^6.6.0
@@ -59,9 +59,6 @@ dev_dependencies:
   # 测试
   mocktail: ^1.0.1
   bloc_test: ^9.1.5
-
-  # PBT测试
-  fast_check: ^0.1.0
 
   # Lint
   flutter_lints: ^3.0.1

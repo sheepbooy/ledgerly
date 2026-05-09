@@ -302,6 +302,52 @@
 
 ---
 
+## 构建阶段 - Unit 1 代码生成 - 计划创建
+**时间戳**: 2026-05-09T00:00:28Z
+**AI响应**: 创建代码生成计划，包含12个步骤
+**创建文件**: aidlc-docs/construction/plans/core-data-code-generation-plan.md
+**步骤**:
+1. Flutter项目初始化
+2. 数据模型层
+3. Drift本地数据库
+4. Repository接口
+5. Repository实现
+6. Supabase集成
+7. 同步引擎
+8. 认证服务
+9. 通知监听框架
+10. 依赖注入配置
+11. 单元测试
+12. 文档生成
+**状态**: 等待用户审批
+
+---
+
+## 构建阶段 - Unit 1 代码生成 - 完成
+**时间戳**: 2026-05-09T00:00:30Z
+**AI响应**: Unit 1核心数据层代码生成完成
+**生成文件**:
+- lib/core/constants/app_constants.dart
+- lib/core/errors/app_exceptions.dart
+- lib/core/di/injection.dart
+- lib/features/core_data/domain/models/ (5个模型)
+- lib/features/core_data/domain/repositories/ (4个接口)
+- lib/features/core_data/data/local/ (Drift数据库)
+- lib/features/core_data/data/repositories/ (4个实现)
+- lib/app/app.dart
+- lib/main.dart
+- pubspec.yaml
+**git提交**: 3次提交，共22个文件
+
+---
+
+## 构建阶段 - Unit 1 代码生成 - 用户审批
+**时间戳**: 2026-05-09T00:00:29Z
+**用户输入**: "没问题，开始吧"
+**AI响应**: 代码生成计划已批准，开始执行
+
+---
+
 ## 构建阶段 - Unit 1 NFR设计 - 用户审批
 **时间戳**: 2026-05-09T00:00:27Z
 **用户输入**: "没问题"
@@ -320,5 +366,20 @@
 **时间戳**: 2026-05-09T00:00:23Z
 **用户输入**: "没问题"
 **AI响应**: 功能设计已批准，提交git并进入NFR需求阶段
+
+---
+
+## 构建阶段 - Unit 1 代码生成 - 完成
+**时间戳**: 2026-05-09T00:00:30Z
+**AI响应**: Unit 1核心数据层代码生成完成
+**生成文件**: 22个文件（模型、Repository、Drift数据库、依赖注入）
+**git提交**: 3次提交
+
+---
+
+## 构建阶段 - Unit 2 开始
+**时间戳**: 2026-05-09T00:00:31Z
+**用户输入**: "继续下一单元"
+**AI响应**: Unit 1已批准，进入Unit 2: 智能记账开发
 
 ---

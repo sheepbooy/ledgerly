@@ -1,6 +1,7 @@
 import 'package:uuid/uuid.dart';
 
 import '../../../core_data/domain/models/account.dart';
+import '../../../core_data/domain/models/transaction.dart';
 import '../../../core_data/domain/repositories/account_repository.dart';
 import '../../../core_data/domain/repositories/transaction_repository.dart';
 

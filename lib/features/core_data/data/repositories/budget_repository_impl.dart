@@ -1,6 +1,7 @@
+import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../domain/models/budget.dart';
+import '../../domain/models/budget.dart' as domain;
 import '../../domain/repositories/budget_repository.dart';
 import '../local/app_database.dart';
 
@@ -10,20 +11,20 @@ class BudgetRepositoryImpl implements BudgetRepository {
 
   BudgetRepositoryImpl(this._db);
 
-  Budget _fromDbData(dynamic data) {
-    return Budget(
-      id: data.id as String,
-      month: data.month as String,
-      categoryId: data.categoryId as String?,
-      amount: data.amount as double,
-      userId: data.userId as String,
-      createdAt: data.createdAt as DateTime,
-      updatedAt: data.updatedAt as DateTime,
+  domain.Budget _fromDbData(Budget data) {
+    return domain.Budget(
+      id: data.id,
+      month: data.month,
+      categoryId: data.categoryId,
+      amount: data.amount,
+      userId: data.userId,
+      createdAt: data.createdAt,
+      updatedAt: data.updatedAt,
     );
   }
 
   @override
-  Future<Budget> create(Budget budget) async {
+  Future<domain.Budget> create(domain.Budget budget) async {
     final id = budget.id.isEmpty ? _uuid.v4() : budget.id;
     final b = budget.copyWith(
       id: id,
@@ -43,7 +44,7 @@ class BudgetRepositoryImpl implements BudgetRepository {
   }
 
   @override
-  Future<Budget> update(Budget budget) async {
+  Future<domain.Budget> update(domain.Budget budget) async {
     final b = budget.copyWith(updatedAt: DateTime.now());
     await _db.updateBudget(BudgetsCompanion.insert(
       id: b.id,
@@ -63,13 +64,13 @@ class BudgetRepositoryImpl implements BudgetRepository {
   }
 
   @override
-  Future<List<Budget>> getByMonth(String month) async {
+  Future<List<domain.Budget>> getByMonth(String month) async {
     final results = await _db.getBudgetsByMonth(month);
     return results.map(_fromDbData).toList();
   }
 
   @override
-  Future<Budget?> getByMonthAndCategory(
+  Future<domain.Budget?> getByMonthAndCategory(
       String month, String? categoryId) async {
     final data = await _db.getBudgetByMonthAndCategory(month, categoryId);
     return data != null ? _fromDbData(data) : null;
@@ -77,7 +78,6 @@ class BudgetRepositoryImpl implements BudgetRepository {
 
   @override
   Future<double> getSpentAmount(String month, String? categoryId) async {
-    // 解析月份获取起止时间
     final parts = month.split('-');
     final year = int.parse(parts[0]);
     final monthNum = int.parse(parts[1]);

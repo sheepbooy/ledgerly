@@ -1,6 +1,7 @@
+import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../domain/models/category.dart';
+import '../../domain/models/category.dart' as domain;
 import '../../domain/models/transaction.dart';
 import '../../domain/repositories/category_repository.dart';
 import '../local/app_database.dart';
@@ -11,22 +12,22 @@ class CategoryRepositoryImpl implements CategoryRepository {
 
   CategoryRepositoryImpl(this._db);
 
-  Category _fromDbData(dynamic data) {
-    return Category(
-      id: data.id as String,
-      name: data.name as String,
-      icon: data.icon as String,
-      color: data.color as String,
-      parentId: data.parentId as String?,
-      type: TransactionType.values.byName(data.type as String),
-      isDefault: data.isDefault as bool,
-      sortOrder: data.sortOrder as int,
-      userId: data.userId as String?,
+  domain.Category _fromDbData(Category data) {
+    return domain.Category(
+      id: data.id,
+      name: data.name,
+      icon: data.icon,
+      color: data.color,
+      parentId: data.parentId,
+      type: TransactionType.values.byName(data.type),
+      isDefault: data.isDefault,
+      sortOrder: data.sortOrder,
+      userId: data.userId,
     );
   }
 
   @override
-  Future<Category> create(Category category) async {
+  Future<domain.Category> create(domain.Category category) async {
     final id = category.id.isEmpty ? _uuid.v4() : category.id;
     final c = category.copyWith(id: id);
     await _db.insertCategory(CategoriesCompanion.insert(
@@ -44,7 +45,7 @@ class CategoryRepositoryImpl implements CategoryRepository {
   }
 
   @override
-  Future<Category> update(Category category) async {
+  Future<domain.Category> update(domain.Category category) async {
     await _db.updateCategory(CategoriesCompanion.insert(
       id: category.id,
       name: category.name,
@@ -65,13 +66,13 @@ class CategoryRepositoryImpl implements CategoryRepository {
   }
 
   @override
-  Future<Category?> getById(String id) async {
+  Future<domain.Category?> getById(String id) async {
     final data = await _db.getCategoryById(id);
     return data != null ? _fromDbData(data) : null;
   }
 
   @override
-  Future<List<Category>> getAll({
+  Future<List<domain.Category>> getAll({
     TransactionType? type,
     String? parentId,
   }) async {
@@ -83,7 +84,7 @@ class CategoryRepositoryImpl implements CategoryRepository {
   }
 
   @override
-  Future<List<Category>> getDefaults() async {
+  Future<List<domain.Category>> getDefaults() async {
     final results = await _db.getAllCategories();
     return results.where((c) => c.isDefault).map(_fromDbData).toList();
   }

@@ -135,11 +135,11 @@ class AuditService {
   /// 获取缺失记录检测结果
   Future<List<Transaction>> getMissingRecords() async {
     final manual = await _transactionRepo.getAll(
-      source: TransactionSource.manual,
+      type: TransactionType.expense,
       limit: 100,
     );
     final notifications = await _transactionRepo.getAll(
-      source: TransactionSource.notification,
+      type: TransactionType.income,
       limit: 100,
     );
 
