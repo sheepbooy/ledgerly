@@ -67,6 +67,20 @@
 
 ---
 
+## 构建阶段 - Unit 1 功能设计 - 计划创建
+**时间戳**: 2026-05-09T00:00:20Z
+**AI响应**: 创建Unit 1功能设计计划，包含5个问题
+**创建文件**: aidlc-docs/construction/plans/core-data-functional-design-plan.md
+**问题**:
+1. 交易记录字段
+2. 分类体系
+3. 账户类型
+4. 数据同步策略
+5. 冲突解决
+**状态**: 等待用户回答
+
+---
+
 ## 单元生成 - 用户审批
 **时间戳**: 2026-05-09T00:00:19Z
 **用户输入**: "没问题"
@@ -242,5 +256,35 @@
 - aidlc-docs/inception/plans/user-stories-assessment.md
 - aidlc-docs/inception/plans/story-generation-plan.md
 **状态**: 等待用户回答
+
+---
+
+## 构建阶段 - Unit 1 功能设计 - 用户回答
+**时间戳**: 2026-05-09T00:00:21Z
+**用户输入**: "回答好了"
+**用户回答摘要**:
+1. 交易记录字段: C - 完整字段（含标签、图片附件、位置信息）
+2. 分类体系: B - 固定+自定义
+3. 账户类型: C+D - 完整类型 + 用户自定义
+4. 数据同步策略: D - 智能同步
+5. 冲突解决: D - 用户选择
+
+---
+
+## 构建阶段 - Unit 1 功能设计 - 生成完成
+**时间戳**: 2026-05-09T00:00:22Z
+**AI响应**: 生成功能设计文档
+**创建文件**:
+- aidlc-docs/construction/core-data/functional-design/domain-entities.md（9个实体）
+- aidlc-docs/construction/core-data/functional-design/business-rules.md（9类34条规则）
+- aidlc-docs/construction/core-data/functional-design/business-logic-model.md（5个核心流程）
+**状态**: 等待用户审批
+
+---
+
+## 构建阶段 - Unit 1 功能设计 - 用户审批
+**时间戳**: 2026-05-09T00:00:23Z
+**用户输入**: "没问题"
+**AI响应**: 功能设计已批准，提交git并进入NFR需求阶段
 
 ---
