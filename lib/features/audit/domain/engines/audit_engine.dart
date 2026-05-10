@@ -219,7 +219,7 @@ class AuditEngine {
     if (transaction.amount < autoApproveThreshold) {
       return AuditResult(
         shouldAutoApprove: true,
-        reason: '金额小于${autoApproveThreshold}元，自动通过',
+        reason: '金额小于$autoApproveThreshold元，自动通过',
       );
     }
 

@@ -161,7 +161,7 @@ class _AccountListPageState extends State<AccountListPage> {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<AccountType>(
-              value: selectedType,
+              initialValue: selectedType,
               decoration: const InputDecoration(labelText: '账户类型'),
               items: AccountType.values.map((type) {
                 return DropdownMenuItem(

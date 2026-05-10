@@ -255,7 +255,7 @@ class ReportEngine {
         final isIncreasing = recentWeeks[0] > recentWeeks[1] &&
             recentWeeks[1] > recentWeeks[2];
         if (isIncreasing) {
-          insights.add(Insight(
+          insights.add(const Insight(
             type: InsightType.trend,
             title: '支出呈上升趋势',
             description: '最近三周支出持续增加',
@@ -277,7 +277,9 @@ class ReportEngine {
 
     for (final tx in transactions) {
       if (tx.status != TransactionStatus.confirmed ||
-          tx.type != TransactionType.expense) continue;
+          tx.type != TransactionType.expense) {
+        continue;
+      }
 
       final weekNumber = _weekOfYear(tx.createdAt);
       weekTotals[weekNumber] = (weekTotals[weekNumber] ?? 0) + tx.amount;

@@ -1,5 +1,4 @@
 import '../../../core_data/domain/models/transaction.dart';
-import '../../../core_data/domain/models/category.dart';
 
 class ParseResult {
   final double? amount;

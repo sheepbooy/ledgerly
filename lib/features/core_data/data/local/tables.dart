@@ -101,7 +101,7 @@ class NlpPreferences extends Table {
 
 class SyncQueue extends Table {
   TextColumn get id => text()();
-  TextColumn get table_name => text()();
+  TextColumn get targetTable => text()();
   TextColumn get recordId => text()();
   TextColumn get operation => text()();
   TextColumn get data => text().nullable()();

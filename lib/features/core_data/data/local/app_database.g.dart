@@ -2792,11 +2792,11 @@ class $SyncQueueTable extends SyncQueue
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
       'id', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _table_nameMeta =
-      const VerificationMeta('table_name');
+  static const VerificationMeta _targetTableMeta =
+      const VerificationMeta('targetTable');
   @override
-  late final GeneratedColumn<String> table_name = GeneratedColumn<String>(
-      'table_name', aliasedName, false,
+  late final GeneratedColumn<String> targetTable = GeneratedColumn<String>(
+      'target_table', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
   static const VerificationMeta _recordIdMeta =
       const VerificationMeta('recordId');
@@ -2841,7 +2841,7 @@ class $SyncQueueTable extends SyncQueue
   @override
   List<GeneratedColumn> get $columns => [
         id,
-        table_name,
+        targetTable,
         recordId,
         operation,
         data,
@@ -2864,13 +2864,13 @@ class $SyncQueueTable extends SyncQueue
     } else if (isInserting) {
       context.missing(_idMeta);
     }
-    if (data.containsKey('table_name')) {
+    if (data.containsKey('target_table')) {
       context.handle(
-          _table_nameMeta,
-          table_name.isAcceptableOrUnknown(
-              data['table_name']!, _table_nameMeta));
+          _targetTableMeta,
+          targetTable.isAcceptableOrUnknown(
+              data['target_table']!, _targetTableMeta));
     } else if (isInserting) {
-      context.missing(_table_nameMeta);
+      context.missing(_targetTableMeta);
     }
     if (data.containsKey('record_id')) {
       context.handle(_recordIdMeta,
@@ -2913,8 +2913,8 @@ class $SyncQueueTable extends SyncQueue
     return SyncQueueData(
       id: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      table_name: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}table_name'])!,
+      targetTable: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}target_table'])!,
       recordId: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}record_id'])!,
       operation: attachedDatabase.typeMapping
@@ -2938,7 +2938,7 @@ class $SyncQueueTable extends SyncQueue
 
 class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
   final String id;
-  final String table_name;
+  final String targetTable;
   final String recordId;
   final String operation;
   final String? data;
@@ -2947,7 +2947,7 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
   final String status;
   const SyncQueueData(
       {required this.id,
-      required this.table_name,
+      required this.targetTable,
       required this.recordId,
       required this.operation,
       this.data,
@@ -2958,7 +2958,7 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    map['table_name'] = Variable<String>(table_name);
+    map['target_table'] = Variable<String>(targetTable);
     map['record_id'] = Variable<String>(recordId);
     map['operation'] = Variable<String>(operation);
     if (!nullToAbsent || data != null) {
@@ -2973,7 +2973,7 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
   SyncQueueCompanion toCompanion(bool nullToAbsent) {
     return SyncQueueCompanion(
       id: Value(id),
-      table_name: Value(table_name),
+      targetTable: Value(targetTable),
       recordId: Value(recordId),
       operation: Value(operation),
       data: data == null && nullToAbsent ? const Value.absent() : Value(data),
@@ -2988,7 +2988,7 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SyncQueueData(
       id: serializer.fromJson<String>(json['id']),
-      table_name: serializer.fromJson<String>(json['table_name']),
+      targetTable: serializer.fromJson<String>(json['targetTable']),
       recordId: serializer.fromJson<String>(json['recordId']),
       operation: serializer.fromJson<String>(json['operation']),
       data: serializer.fromJson<String?>(json['data']),
@@ -3002,7 +3002,7 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'table_name': serializer.toJson<String>(table_name),
+      'targetTable': serializer.toJson<String>(targetTable),
       'recordId': serializer.toJson<String>(recordId),
       'operation': serializer.toJson<String>(operation),
       'data': serializer.toJson<String?>(data),
@@ -3014,7 +3014,7 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
 
   SyncQueueData copyWith(
           {String? id,
-          String? table_name,
+          String? targetTable,
           String? recordId,
           String? operation,
           Value<String?> data = const Value.absent(),
@@ -3023,7 +3023,7 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
           String? status}) =>
       SyncQueueData(
         id: id ?? this.id,
-        table_name: table_name ?? this.table_name,
+        targetTable: targetTable ?? this.targetTable,
         recordId: recordId ?? this.recordId,
         operation: operation ?? this.operation,
         data: data.present ? data.value : this.data,
@@ -3034,8 +3034,8 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
   SyncQueueData copyWithCompanion(SyncQueueCompanion data) {
     return SyncQueueData(
       id: data.id.present ? data.id.value : this.id,
-      table_name:
-          data.table_name.present ? data.table_name.value : this.table_name,
+      targetTable:
+          data.targetTable.present ? data.targetTable.value : this.targetTable,
       recordId: data.recordId.present ? data.recordId.value : this.recordId,
       operation: data.operation.present ? data.operation.value : this.operation,
       data: data.data.present ? data.data.value : this.data,
@@ -3050,7 +3050,7 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
   String toString() {
     return (StringBuffer('SyncQueueData(')
           ..write('id: $id, ')
-          ..write('table_name: $table_name, ')
+          ..write('targetTable: $targetTable, ')
           ..write('recordId: $recordId, ')
           ..write('operation: $operation, ')
           ..write('data: $data, ')
@@ -3062,14 +3062,14 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
   }
 
   @override
-  int get hashCode => Object.hash(
-      id, table_name, recordId, operation, data, createdAt, retryCount, status);
+  int get hashCode => Object.hash(id, targetTable, recordId, operation, data,
+      createdAt, retryCount, status);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is SyncQueueData &&
           other.id == this.id &&
-          other.table_name == this.table_name &&
+          other.targetTable == this.targetTable &&
           other.recordId == this.recordId &&
           other.operation == this.operation &&
           other.data == this.data &&
@@ -3080,7 +3080,7 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
 
 class SyncQueueCompanion extends UpdateCompanion<SyncQueueData> {
   final Value<String> id;
-  final Value<String> table_name;
+  final Value<String> targetTable;
   final Value<String> recordId;
   final Value<String> operation;
   final Value<String?> data;
@@ -3090,7 +3090,7 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueData> {
   final Value<int> rowid;
   const SyncQueueCompanion({
     this.id = const Value.absent(),
-    this.table_name = const Value.absent(),
+    this.targetTable = const Value.absent(),
     this.recordId = const Value.absent(),
     this.operation = const Value.absent(),
     this.data = const Value.absent(),
@@ -3101,7 +3101,7 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueData> {
   });
   SyncQueueCompanion.insert({
     required String id,
-    required String table_name,
+    required String targetTable,
     required String recordId,
     required String operation,
     this.data = const Value.absent(),
@@ -3110,12 +3110,12 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueData> {
     this.status = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
-        table_name = Value(table_name),
+        targetTable = Value(targetTable),
         recordId = Value(recordId),
         operation = Value(operation);
   static Insertable<SyncQueueData> custom({
     Expression<String>? id,
-    Expression<String>? table_name,
+    Expression<String>? targetTable,
     Expression<String>? recordId,
     Expression<String>? operation,
     Expression<String>? data,
@@ -3126,7 +3126,7 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueData> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (table_name != null) 'table_name': table_name,
+      if (targetTable != null) 'target_table': targetTable,
       if (recordId != null) 'record_id': recordId,
       if (operation != null) 'operation': operation,
       if (data != null) 'data': data,
@@ -3139,7 +3139,7 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueData> {
 
   SyncQueueCompanion copyWith(
       {Value<String>? id,
-      Value<String>? table_name,
+      Value<String>? targetTable,
       Value<String>? recordId,
       Value<String>? operation,
       Value<String?>? data,
@@ -3149,7 +3149,7 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueData> {
       Value<int>? rowid}) {
     return SyncQueueCompanion(
       id: id ?? this.id,
-      table_name: table_name ?? this.table_name,
+      targetTable: targetTable ?? this.targetTable,
       recordId: recordId ?? this.recordId,
       operation: operation ?? this.operation,
       data: data ?? this.data,
@@ -3166,8 +3166,8 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueData> {
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
-    if (table_name.present) {
-      map['table_name'] = Variable<String>(table_name.value);
+    if (targetTable.present) {
+      map['target_table'] = Variable<String>(targetTable.value);
     }
     if (recordId.present) {
       map['record_id'] = Variable<String>(recordId.value);
@@ -3197,7 +3197,7 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueData> {
   String toString() {
     return (StringBuffer('SyncQueueCompanion(')
           ..write('id: $id, ')
-          ..write('table_name: $table_name, ')
+          ..write('targetTable: $targetTable, ')
           ..write('recordId: $recordId, ')
           ..write('operation: $operation, ')
           ..write('data: $data, ')
@@ -4538,7 +4538,7 @@ typedef $$NlpPreferencesTableProcessedTableManager = ProcessedTableManager<
     PrefetchHooks Function()>;
 typedef $$SyncQueueTableCreateCompanionBuilder = SyncQueueCompanion Function({
   required String id,
-  required String table_name,
+  required String targetTable,
   required String recordId,
   required String operation,
   Value<String?> data,
@@ -4549,7 +4549,7 @@ typedef $$SyncQueueTableCreateCompanionBuilder = SyncQueueCompanion Function({
 });
 typedef $$SyncQueueTableUpdateCompanionBuilder = SyncQueueCompanion Function({
   Value<String> id,
-  Value<String> table_name,
+  Value<String> targetTable,
   Value<String> recordId,
   Value<String> operation,
   Value<String?> data,
@@ -4571,8 +4571,8 @@ class $$SyncQueueTableFilterComposer
   ColumnFilters<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get table_name => $composableBuilder(
-      column: $table.table_name, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get targetTable => $composableBuilder(
+      column: $table.targetTable, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get recordId => $composableBuilder(
       column: $table.recordId, builder: (column) => ColumnFilters(column));
@@ -4605,8 +4605,8 @@ class $$SyncQueueTableOrderingComposer
   ColumnOrderings<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get table_name => $composableBuilder(
-      column: $table.table_name, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get targetTable => $composableBuilder(
+      column: $table.targetTable, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get recordId => $composableBuilder(
       column: $table.recordId, builder: (column) => ColumnOrderings(column));
@@ -4639,8 +4639,8 @@ class $$SyncQueueTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get table_name => $composableBuilder(
-      column: $table.table_name, builder: (column) => column);
+  GeneratedColumn<String> get targetTable => $composableBuilder(
+      column: $table.targetTable, builder: (column) => column);
 
   GeneratedColumn<String> get recordId =>
       $composableBuilder(column: $table.recordId, builder: (column) => column);
@@ -4688,7 +4688,7 @@ class $$SyncQueueTableTableManager extends RootTableManager<
               $$SyncQueueTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<String> id = const Value.absent(),
-            Value<String> table_name = const Value.absent(),
+            Value<String> targetTable = const Value.absent(),
             Value<String> recordId = const Value.absent(),
             Value<String> operation = const Value.absent(),
             Value<String?> data = const Value.absent(),
@@ -4699,7 +4699,7 @@ class $$SyncQueueTableTableManager extends RootTableManager<
           }) =>
               SyncQueueCompanion(
             id: id,
-            table_name: table_name,
+            targetTable: targetTable,
             recordId: recordId,
             operation: operation,
             data: data,
@@ -4710,7 +4710,7 @@ class $$SyncQueueTableTableManager extends RootTableManager<
           ),
           createCompanionCallback: ({
             required String id,
-            required String table_name,
+            required String targetTable,
             required String recordId,
             required String operation,
             Value<String?> data = const Value.absent(),
@@ -4721,7 +4721,7 @@ class $$SyncQueueTableTableManager extends RootTableManager<
           }) =>
               SyncQueueCompanion.insert(
             id: id,
-            table_name: table_name,
+            targetTable: targetTable,
             recordId: recordId,
             operation: operation,
             data: data,
