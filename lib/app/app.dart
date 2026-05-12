@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../core/di/injection.dart';
+import '../features/core_data/domain/models/transaction.dart';
 import '../features/core_data/domain/repositories/transaction_repository.dart';
 import '../features/core_data/domain/repositories/account_repository.dart';
 import '../features/core_data/domain/repositories/category_repository.dart';
@@ -10,6 +11,8 @@ import '../features/recording/domain/services/recording_service.dart';
 import '../features/recording/data/nlp/nlp_engine.dart';
 import '../features/recording/presentation/bloc/recording_bloc.dart';
 import '../features/recording/presentation/pages/quick_record_page.dart';
+import '../features/recording/presentation/pages/manual_record_page.dart';
+import '../features/recording/presentation/pages/record_list_page.dart';
 import '../features/audit/domain/engines/audit_engine.dart';
 import '../features/audit/domain/services/audit_service.dart';
 import '../features/audit/presentation/bloc/audit_bloc.dart';
@@ -37,6 +40,41 @@ class LedgerlyApp extends StatelessWidget {
           brightness: Brightness.light,
         ),
         useMaterial3: true,
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            minimumSize: const Size(0, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        ),
+        cardTheme: CardThemeData(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          elevation: 1,
+        ),
       ),
       darkTheme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
@@ -59,6 +97,60 @@ class MainPage extends StatefulWidget {
 
 class _MainPageState extends State<MainPage> {
   int _currentIndex = 0;
+  double _todayIncome = 0;
+  double _todayExpense = 0;
+  List<dynamic> _recentTransactions = [];
+  List<dynamic> _categories = [];
+  final _accountPageKey = GlobalKey<State>();
+
+  String _txTitle(dynamic tx) {
+    if (tx.merchant != null && tx.merchant!.isNotEmpty) return tx.merchant!;
+    if (tx.note != null && tx.note!.isNotEmpty) return tx.note!;
+    final cat = _categories.where((c) => c.id == tx.categoryId).firstOrNull;
+    if (cat != null) return '${cat.icon} ${cat.name}';
+    return '记账';
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadHomeData();
+  }
+
+  Future<void> _loadHomeData() async {
+    final txRepo = getIt<TransactionRepository>();
+    final catRepo = getIt<CategoryRepository>();
+    final now = DateTime.now();
+    final startOfDay = DateTime(now.year, now.month, now.day);
+    final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+    final allTransactions = await txRepo.getAll(
+      startDate: startOfDay,
+      endDate: endOfDay,
+    );
+
+    double income = 0;
+    double expense = 0;
+    for (final tx in allTransactions) {
+      if (tx.type == TransactionType.income) {
+        income += tx.amount;
+      } else if (tx.type == TransactionType.expense) {
+        expense += tx.amount;
+      }
+    }
+
+    final recent = await txRepo.getAll(limit: 10);
+    final cats = await catRepo.getAll();
+
+    if (mounted) {
+      setState(() {
+        _todayIncome = income;
+        _todayExpense = expense;
+        _recentTransactions = recent;
+        _categories = cats;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +168,16 @@ class _MainPageState extends State<MainPage> {
         selectedIndex: _currentIndex,
         onDestinationSelected: (index) {
           setState(() => _currentIndex = index);
+          // 切换到首页时刷新数据
+          if (index == 0) _loadHomeData();
+          // 切换到账户页时刷新账户数据
+          if (index == 3) {
+            // 触发账户页刷新
+            final state = _accountPageKey.currentState;
+            if (state != null) {
+              (state as dynamic).refresh();
+            }
+          }
         },
         destinations: const [
           NavigationDestination(
@@ -101,6 +203,7 @@ class _MainPageState extends State<MainPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'home_fab',
         onPressed: () => _showQuickRecord(context),
         child: const Icon(Icons.add),
       ),
@@ -116,7 +219,9 @@ class _MainPageState extends State<MainPage> {
           IconButton(
             icon: const Icon(Icons.settings),
             onPressed: () {
-              // TODO: 设置页面
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('设置页面开发中...')),
+              );
             },
           ),
         ],
@@ -139,9 +244,9 @@ class _MainPageState extends State<MainPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _buildStatItem('收入', '¥0.00', Colors.green),
-                      _buildStatItem('支出', '¥0.00', Colors.red),
-                      _buildStatItem('结余', '¥0.00', Colors.blue),
+                      _buildStatItem('收入', '¥${_todayIncome.toStringAsFixed(2)}', Colors.green),
+                      _buildStatItem('支出', '¥${_todayExpense.toStringAsFixed(2)}', Colors.red),
+                      _buildStatItem('结余', '¥${(_todayIncome - _todayExpense).toStringAsFixed(2)}', Colors.blue),
                     ],
                   ),
                 ],
@@ -167,14 +272,18 @@ class _MainPageState extends State<MainPage> {
                     children: [
                       _buildQuickAction(
                         Icons.edit_note,
-                        '记一笔',
+                        '快捷记账',
                         () => _showQuickRecord(context),
                       ),
                       _buildQuickAction(
-                        Icons.mic,
-                        '语音记账',
+                        Icons.list_alt,
+                        '手动记账',
                         () {
-                          // TODO: 语音记账
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const ManualRecordPage(userId: 'local-user'),
+                            ),
+                          ).then((_) => _loadHomeData());
                         },
                       ),
                       _buildQuickAction(
@@ -211,33 +320,67 @@ class _MainPageState extends State<MainPage> {
                       ),
                       TextButton(
                         onPressed: () {
-                          // TODO: 查看全部
+                          Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const RecordListPage()),
+                          ).then((_) => _loadHomeData());
                         },
                         child: const Text('查看全部'),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(32),
-                      child: Column(
-                        children: [
-                          Icon(Icons.receipt_long, size: 48, color: Colors.grey),
-                          SizedBox(height: 8),
-                          Text(
-                            '还没有交易记录',
-                            style: TextStyle(color: Colors.grey),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            '点击 + 开始记账',
-                            style: TextStyle(color: Colors.grey, fontSize: 12),
-                          ),
-                        ],
+                  if (_recentTransactions.isEmpty)
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(32),
+                        child: Column(
+                          children: [
+                            Icon(Icons.receipt_long, size: 48, color: Colors.grey),
+                            SizedBox(height: 8),
+                            Text(
+                              '还没有交易记录',
+                              style: TextStyle(color: Colors.grey),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              '点击 + 开始记账',
+                              style: TextStyle(color: Colors.grey, fontSize: 12),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ),
+                    )
+                  else
+                    ...(_recentTransactions.map((tx) => ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: tx.type == TransactionType.income
+                            ? Colors.green.shade100
+                            : Colors.red.shade100,
+                        child: Icon(
+                          tx.type == TransactionType.income
+                              ? Icons.arrow_downward
+                              : Icons.arrow_upward,
+                          color: tx.type == TransactionType.income
+                              ? Colors.green
+                              : Colors.red,
+                          size: 20,
+                        ),
+                      ),
+                      title: Text(_txTitle(tx)),
+                      subtitle: Text(
+                        '${tx.createdAt.month}/${tx.createdAt.day} ${tx.createdAt.hour.toString().padLeft(2, '0')}:${tx.createdAt.minute.toString().padLeft(2, '0')}',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                      trailing: Text(
+                        '${tx.type == TransactionType.income ? '+' : '-'}¥${tx.amount.toStringAsFixed(2)}',
+                        style: TextStyle(
+                          color: tx.type == TransactionType.income
+                              ? Colors.green
+                              : Colors.red,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ))),
                 ],
               ),
             ),
@@ -280,7 +423,7 @@ class _MainPageState extends State<MainPage> {
         AccountManager(getIt<AccountRepository>(), getIt<TransactionRepository>()),
         BudgetManager(getIt<BudgetRepository>()),
       ),
-      child: const AccountListPage(userId: 'local-user'),
+      child: AccountListPage(key: _accountPageKey, userId: 'local-user'),
     );
   }
 
@@ -339,6 +482,6 @@ class _MainPageState extends State<MainPage> {
           child: const QuickRecordPage(userId: 'local-user'),
         ),
       ),
-    );
+    ).then((_) => _loadHomeData());
   }
 }

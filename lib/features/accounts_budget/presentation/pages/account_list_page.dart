@@ -3,11 +3,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core_data/domain/models/account.dart';
 import '../bloc/account_budget_bloc.dart';
+import '../widgets/transfer_dialog.dart';
+import '../pages/budget_settings_page.dart';
+import '../pages/budget_progress_page.dart';
+import '../../../../core/utils/icon_helper.dart';
 
 class AccountListPage extends StatefulWidget {
   final String userId;
+  final VoidCallback? onRefresh;
 
-  const AccountListPage({super.key, required this.userId});
+  const AccountListPage({super.key, required this.userId, this.onRefresh});
 
   @override
   State<AccountListPage> createState() => _AccountListPageState();
@@ -17,8 +22,15 @@ class _AccountListPageState extends State<AccountListPage> {
   @override
   void initState() {
     super.initState();
+    _loadAccounts();
+  }
+
+  void _loadAccounts() {
     context.read<AccountBudgetBloc>().add(AccountsLoad());
   }
+
+  /// 供外部调用刷新
+  void refresh() => _loadAccounts();
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +38,28 @@ class _AccountListPageState extends State<AccountListPage> {
       appBar: AppBar(
         title: const Text('账户管理'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.account_balance),
+            tooltip: '预算设置',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => BudgetSettingsPage(userId: widget.userId),
+                ),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.pie_chart_outline),
+            tooltip: '预算进度',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const BudgetProgressPage(),
+                ),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.swap_horiz),
             tooltip: '转账',
@@ -134,20 +168,21 @@ class _AccountListPageState extends State<AccountListPage> {
         },
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'account_fab',
         onPressed: () => _showAddDialog(context),
         child: const Icon(Icons.add),
       ),
     );
   }
 
-  void _showAddDialog(BuildContext context) {
+  void _showAddDialog(BuildContext pageContext) {
     final nameController = TextEditingController();
     AccountType selectedType = AccountType.bank;
     final balanceController = TextEditingController(text: '0');
 
     showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
+      context: pageContext,
+      builder: (dialogContext) => AlertDialog(
         title: const Text('添加账户'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -186,7 +221,7 @@ class _AccountListPageState extends State<AccountListPage> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('取消'),
           ),
           ElevatedButton(
@@ -194,13 +229,13 @@ class _AccountListPageState extends State<AccountListPage> {
               final name = nameController.text.trim();
               final balance = double.tryParse(balanceController.text) ?? 0;
               if (name.isNotEmpty) {
-                context.read<AccountBudgetBloc>().add(AccountAdd(
+                pageContext.read<AccountBudgetBloc>().add(AccountAdd(
                   name: name,
                   type: selectedType,
                   userId: widget.userId,
                   initialBalance: balance,
                 ));
-                Navigator.pop(context);
+                Navigator.pop(dialogContext);
               }
             },
             child: const Text('添加'),
@@ -210,12 +245,12 @@ class _AccountListPageState extends State<AccountListPage> {
     );
   }
 
-  void _showEditDialog(BuildContext context, Account account) {
+  void _showEditDialog(BuildContext pageContext, Account account) {
     final nameController = TextEditingController(text: account.name);
 
     showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
+      context: pageContext,
+      builder: (dialogContext) => AlertDialog(
         title: const Text('编辑账户'),
         content: TextField(
           controller: nameController,
@@ -223,17 +258,17 @@ class _AccountListPageState extends State<AccountListPage> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('取消'),
           ),
           ElevatedButton(
             onPressed: () {
               final name = nameController.text.trim();
               if (name.isNotEmpty) {
-                context.read<AccountBudgetBloc>().add(AccountUpdate(
+                pageContext.read<AccountBudgetBloc>().add(AccountUpdate(
                   account: account.copyWith(name: name),
                 ));
-                Navigator.pop(context);
+                Navigator.pop(dialogContext);
               }
             },
             child: const Text('保存'),
@@ -243,27 +278,33 @@ class _AccountListPageState extends State<AccountListPage> {
     );
   }
 
-  void _showTransferDialog(BuildContext context) {
-    // TODO: 实现转账对话框
+  void _showTransferDialog(BuildContext pageContext) async {
+    final result = await showDialog(
+      context: pageContext,
+      builder: (_) => const TransferDialog(),
+    );
+    if (result == true && pageContext.mounted) {
+      pageContext.read<AccountBudgetBloc>().add(AccountsLoad());
+    }
   }
 
-  void _showDeleteConfirm(BuildContext context, Account account) {
+  void _showDeleteConfirm(BuildContext pageContext, Account account) {
     showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
+      context: pageContext,
+      builder: (dialogContext) => AlertDialog(
         title: const Text('确认删除'),
         content: Text('确定要删除账户"${account.name}"吗？'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('取消'),
           ),
           ElevatedButton(
             onPressed: () {
-              context.read<AccountBudgetBloc>().add(
+              pageContext.read<AccountBudgetBloc>().add(
                 AccountDelete(id: account.id),
               );
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             child: const Text('删除'),
@@ -321,7 +362,7 @@ class _AccountTile extends StatelessWidget {
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: account.isArchived ? Colors.grey : Colors.blue,
-          child: Text(account.icon, style: const TextStyle(fontSize: 20)),
+          child: Icon(getMaterialIcon(account.icon), color: Colors.white, size: 20),
         ),
         title: Text(
           account.name,

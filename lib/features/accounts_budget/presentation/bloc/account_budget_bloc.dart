@@ -214,7 +214,7 @@ class AccountBudgetBloc extends Bloc<AccountBudgetEvent, AccountBudgetState> {
   ) async {
     emit(AccountBudgetLoading());
     try {
-      final accounts = await _accountManager.getAccounts();
+      final accounts = await _accountManager.getAccounts(includeArchived: true);
       emit(AccountsLoaded(accounts: accounts));
     } catch (e) {
       emit(AccountBudgetError(message: e.toString()));
