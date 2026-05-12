@@ -7,8 +7,20 @@ class AuditService {
   final TransactionRepository _transactionRepo;
   final AccountRepository _accountRepo;
   final AuditEngine _auditEngine;
+  final List<AuditHistoryEntry> _history = [];
 
   AuditService(this._transactionRepo, this._accountRepo, this._auditEngine);
+
+  List<AuditHistoryEntry> get history => List.unmodifiable(_history);
+
+  void _recordHistory(String txId, AuditAction action, {String? reason}) {
+    _history.add(AuditHistoryEntry(
+      transactionId: txId,
+      action: action,
+      reason: reason,
+      timestamp: DateTime.now(),
+    ));
+  }
 
   /// 获取待审核记录列表
   Future<List<Transaction>> getPendingRecords() async {
@@ -45,6 +57,8 @@ class AuditService {
         ? updated.amount
         : -updated.amount;
     await _accountRepo.updateBalance(updated.accountId, delta);
+
+    _recordHistory(id, AuditAction.approve);
   }
 
   /// 拒绝单条记录
@@ -59,6 +73,7 @@ class AuditService {
     );
 
     await _transactionRepo.update(updated);
+    _recordHistory(id, AuditAction.reject, reason: reason);
   }
 
   /// 批量审核（确认）
@@ -133,20 +148,32 @@ class AuditService {
   }
 
   /// 获取缺失记录检测结果
+  /// 对比通知自动记录(pending)和已确认记录，找出未审核的通知记录
   Future<List<Transaction>> getMissingRecords() async {
-    final manual = await _transactionRepo.getAll(
-      type: TransactionType.expense,
-      limit: 100,
+    final confirmed = await _transactionRepo.getAll(
+      status: TransactionStatus.confirmed,
+      limit: 200,
     );
-    final notifications = await _transactionRepo.getAll(
-      type: TransactionType.income,
-      limit: 100,
-    );
+    final pending = await _transactionRepo.getPendingAudit();
+
+    // 从pending中筛选出通知来源的记录
+    final notificationRecords = pending
+        .where((t) => t.source == TransactionSource.notification)
+        .toList();
 
     return _auditEngine.detectMissing(
-      manual: manual,
-      fromNotifications: notifications,
+      manual: confirmed,
+      fromNotifications: notificationRecords,
     );
+  }
+
+  /// 获取异常交易
+  Future<List<Transaction>> getAnomalies() async {
+    final recent = await _transactionRepo.getAll(
+      status: TransactionStatus.confirmed,
+      limit: 200,
+    );
+    return _auditEngine.detectAnomalies(recent);
   }
 
   /// 补录缺失记录

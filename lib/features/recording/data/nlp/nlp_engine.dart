@@ -22,7 +22,26 @@ class ParseResult {
   });
 }
 
+class NlpPreference {
+  final String keyword;
+  final String categoryId;
+  final String? accountId;
+  final int hitCount;
+
+  const NlpPreference({
+    required this.keyword,
+    required this.categoryId,
+    this.accountId,
+    this.hitCount = 1,
+  });
+}
+
 class NlpEngine {
+  final List<NlpPreference> _userPreferences;
+
+  NlpEngine({List<NlpPreference> userPreferences = const []})
+      : _userPreferences = userPreferences;
+
   // 金额匹配模式
   static final _amountPatterns = [
     RegExp(r'(\d+\.?\d*)\s*[元块钱圆]'),
@@ -137,9 +156,22 @@ class NlpEngine {
     return null;
   }
 
-  /// 提取分类
+  /// 提取分类（优先使用用户偏好）
   String? extractCategory(String text) {
     final lowerText = text.toLowerCase();
+
+    // 优先检查用户学习的偏好（按 hitCount 降序）
+    if (_userPreferences.isNotEmpty) {
+      final sorted = List<NlpPreference>.from(_userPreferences)
+        ..sort((a, b) => b.hitCount.compareTo(a.hitCount));
+      for (final pref in sorted) {
+        if (lowerText.contains(pref.keyword.toLowerCase())) {
+          return pref.categoryId;
+        }
+      }
+    }
+
+    // 回退到内置关键词
     for (final entry in _categoryKeywords.entries) {
       for (final keyword in entry.value) {
         if (lowerText.contains(keyword)) {

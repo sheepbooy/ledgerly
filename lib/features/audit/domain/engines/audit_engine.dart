@@ -1,5 +1,21 @@
 import '../../../core_data/domain/models/transaction.dart';
 
+enum AuditAction { approve, reject, merge, confirmTransfer, autoApprove }
+
+class AuditHistoryEntry {
+  final String transactionId;
+  final AuditAction action;
+  final String? reason;
+  final DateTime timestamp;
+
+  const AuditHistoryEntry({
+    required this.transactionId,
+    required this.action,
+    this.reason,
+    required this.timestamp,
+  });
+}
+
 class DuplicateGroup {
   final List<Transaction> transactions;
   final DuplicateType type;
@@ -184,14 +200,14 @@ class AuditEngine {
 
     if (transactions.isEmpty) return anomalies;
 
-    // 计算平均金额
-    final amounts = transactions.map((t) => t.amount).toList();
-    final avg = amounts.reduce((a, b) => a + b) / amounts.length;
-    final stdDev = _calculateStdDev(amounts, avg);
+    // 使用中位数方法检测异常金额（比均值更稳健）
+    final amounts = transactions.map((t) => t.amount).toList()..sort();
+    final median = amounts[amounts.length ~/ 2];
+    final threshold = median * 10; // 超过中位数10倍视为异常
 
     for (final tx in transactions) {
-      // 金额异常大（超过3个标准差）
-      if (tx.amount > avg + 3 * stdDev) {
+      // 金额异常大（超过中位数的10倍）
+      if (median > 0 && tx.amount > threshold) {
         anomalies.add(tx);
         continue;
       }
@@ -205,12 +221,6 @@ class AuditEngine {
     }
 
     return anomalies;
-  }
-
-  double _calculateStdDev(List<double> values, double mean) {
-    if (values.isEmpty) return 0;
-    final sumSquaredDiff = values.map((v) => (v - mean) * (v - mean)).reduce((a, b) => a + b);
-    return (sumSquaredDiff / values.length).sqrt();
   }
 
   /// 应用审核规则
@@ -239,13 +249,3 @@ class AuditEngine {
   }
 }
 
-extension _DoubleSqrt on double {
-  double sqrt() {
-    if (this < 0) return 0;
-    double guess = this / 2;
-    for (var i = 0; i < 10; i++) {
-      guess = (guess + this / guess) / 2;
-    }
-    return guess;
-  }
-}
