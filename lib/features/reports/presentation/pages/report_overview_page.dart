@@ -4,6 +4,9 @@ import 'package:intl/intl.dart';
 
 import '../../domain/engines/report_engine.dart';
 import '../bloc/report_bloc.dart';
+import '../widgets/trend_line_chart.dart';
+import '../widgets/category_pie_chart.dart';
+import '../widgets/date_range_picker.dart';
 
 class ReportOverviewPage extends StatefulWidget {
   const ReportOverviewPage({super.key});
@@ -14,16 +17,25 @@ class ReportOverviewPage extends StatefulWidget {
 
 class _ReportOverviewPageState extends State<ReportOverviewPage> {
   late String _currentMonth;
+  late DateTime _rangeStart;
+  late DateTime _rangeEnd;
 
   @override
   void initState() {
     super.initState();
-    _currentMonth = DateFormat('yyyy-MM').format(DateTime.now());
+    final now = DateTime.now();
+    _currentMonth = DateFormat('yyyy-MM').format(now);
+    _rangeStart = DateTime(now.year, now.month, 1);
+    _rangeEnd = now;
     _loadData();
   }
 
   void _loadData() {
-    context.read<ReportBloc>().add(ReportLoadOverview(month: _currentMonth));
+    final bloc = context.read<ReportBloc>();
+    bloc.add(ReportLoadOverview(month: _currentMonth));
+    bloc.add(ReportLoadTrend(start: _rangeStart, end: _rangeEnd));
+    bloc.add(ReportLoadCategoryStats(start: _rangeStart, end: _rangeEnd));
+    bloc.add(ReportLoadInsights(month: _currentMonth));
   }
 
   @override
@@ -80,10 +92,34 @@ class _ReportOverviewPageState extends State<ReportOverviewPage> {
         children: [
           // 月份选择器
           _buildMonthSelector(),
+          const SizedBox(height: 8),
+
+          // 日期范围选择器
+          DateRangePickerWidget(
+            initialStart: _rangeStart,
+            initialEnd: _rangeEnd,
+            onRangeChanged: (range) {
+              setState(() {
+                _rangeStart = range.start;
+                _rangeEnd = range.end;
+              });
+              final bloc = context.read<ReportBloc>();
+              bloc.add(ReportLoadTrend(start: _rangeStart, end: _rangeEnd));
+              bloc.add(ReportLoadCategoryStats(start: _rangeStart, end: _rangeEnd));
+            },
+          ),
           const SizedBox(height: 16),
 
           // 收支概览卡片
           _buildSummaryCard(overview),
+          const SizedBox(height: 16),
+
+          // 趋势折线图
+          _buildTrendChart(),
+          const SizedBox(height: 16),
+
+          // 分类饼图
+          _buildPieChart(),
           const SizedBox(height: 16),
 
           // 预算进度
@@ -94,10 +130,6 @@ class _ReportOverviewPageState extends State<ReportOverviewPage> {
 
           // 消费洞察
           _buildInsightsSection(),
-          const SizedBox(height: 16),
-
-          // 分类统计
-          _buildCategoryStatsSection(),
         ],
       ),
     );
@@ -271,53 +303,24 @@ class _ReportOverviewPageState extends State<ReportOverviewPage> {
     );
   }
 
-  Widget _buildCategoryStatsSection() {
-    final now = DateTime.now();
-    final start = DateTime(now.year, now.month, 1);
-    final end = DateTime(now.year, now.month + 1, 0, 23, 59, 59);
-
-    context.read<ReportBloc>().add(
-      ReportLoadCategoryStats(start: start, end: end),
+  Widget _buildTrendChart() {
+    return BlocBuilder<ReportBloc, ReportState>(
+      buildWhen: (previous, current) => current is ReportTrendLoaded,
+      builder: (context, state) {
+        if (state is ReportTrendLoaded) {
+          return TrendLineChart(trendData: state.trend);
+        }
+        return const SizedBox.shrink();
+      },
     );
+  }
 
+  Widget _buildPieChart() {
     return BlocBuilder<ReportBloc, ReportState>(
       buildWhen: (previous, current) => current is ReportCategoryStatsLoaded,
       builder: (context, state) {
         if (state is ReportCategoryStatsLoaded) {
-          return Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    '分类统计',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  ...state.stats.take(5).map((stat) => ListTile(
-                    leading: Text(stat.categoryIcon, style: const TextStyle(fontSize: 24)),
-                    title: Text(stat.categoryName),
-                    subtitle: Text('${stat.count}笔'),
-                    trailing: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          '¥${stat.amount.toStringAsFixed(2)}',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        Text(
-                          '${stat.percentage.toStringAsFixed(1)}%',
-                          style: const TextStyle(color: Colors.grey, fontSize: 12),
-                        ),
-                      ],
-                    ),
-                  )),
-                ],
-              ),
-            ),
-          );
+          return CategoryPieChart(stats: state.stats);
         }
         return const SizedBox.shrink();
       },
